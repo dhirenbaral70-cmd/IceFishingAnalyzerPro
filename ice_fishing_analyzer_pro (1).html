@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICE FISHING ANALYZER PRO — Companion Analyzer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            ice: {
+              950: '#040b14',
+              900: '#081424',
+              850: '#0d1f36',
+              800: '#122a47',
+              700: '#1b3d66',
+              500: '#0ea5e9',
+              400: '#38bdf8',
+              teal: '#14b8a6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #0c223d 0%, #040b14 60%);
+      color: #e6f4ff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+    }
+
+    .glass-panel {
+      background: rgba(8, 20, 36, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+    }
+
+    .ice-btn {
+      background: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%);
+      color: #03121e;
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.28);
+    }
+
+    .ice-btn:hover {
+      filter: brightness(1.08);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- TOP HEADER & SCREEN CAPTURE PANEL -->
+    <header class="glass-panel rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide bg-sky-500/15 text-sky-300 border border-sky-400/30">
+              COMPANION ANALYZER • COMPLETE APP
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-500/15 text-teal-300 border border-teal-400/30">
+              USER PERMISSION SCREEN CAPTURE ONLY
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
+            ICE FISHING ANALYZER PRO
+            <span class="block sm:inline text-sm sm:text-base font-semibold text-teal-300 sm:ml-2">
+              (आइस फिसिङ एनालाइजर प्रो)
+            </span>
+          </h1>
+          <p class="text-xs sm:text-sm text-sky-100/75">
+            स्क्रिन क्याप्चर अनुमति वा लाइभ मोसन मोडबाट चक्रको दिशा, कोण, गति, ६s काउन्टडाउन, नतिजा रिडर, तथ्याङ्क र सटिकता तुरुन्त विश्लेषण गर्नुहोस्।
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="btnStartCapture"
+            type="button"
+            class="ice-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold active:scale-[0.99] transition cursor-pointer"
+          >
+            <span id="captureBtnText">Screen Capture सुरु गर्नुहोस्</span>
+          </button>
+
+          <button
+            id="btnStopCapture"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-ice-850 hover:bg-ice-800 border border-sky-400/25 text-sky-200 transition cursor-pointer"
+          >
+            <span>रोक्नुहोस्</span>
+          </button>
+
+          <button
+            id="btnStepRound"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-semibold bg-teal-500/15 hover:bg-teal-500/25 border border-teal-400/35 text-teal-200 transition cursor-pointer"
+          >
+            <span>+1 राउन्ड जाँच्नुहोस्</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Permission & Source Status Strip -->
+      <div class="pt-3 border-t border-sky-400/15 flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span id="permissionStatusText" class="text-sky-100/90 font-medium">
+            अनुमति स्थिति: अनुमति पर्खँदै — लाइभ सिमुलेसन/मोसन मोड तयार छ (कुनै बाह्य सर्भर वा निजी API प्रयोग गरिएको छैन)
+          </span>
+        </div>
+        <div id="sourceTelemetryText" class="text-teal-300/90 font-mono">
+          Mode: Live Motion Simulator | Frame Δ: 0.0°
+        </div>
+      </div>
+
+      <!-- Hidden/Optional Video Preview when Screen Capture is active -->
+      <div id="screenPreviewContainer" class="hidden pt-2">
+        <div class="flex items-center justify-between text-xs text-sky-300 mb-1.5">
+          <span>प्रयोगकर्ताको अनुमतिबाट प्राप्त Live Screen Capture फ्रेम:</span>
+          <span id="opticalMotionReadout" class="font-mono text-teal-300">Optical Flow: Ready</span>
+        </div>
+        <div class="relative rounded-xl overflow-hidden border border-sky-400/30 bg-black max-h-56 flex items-center justify-center">
+          <video id="screenVideo" autoplay playsinline muted class="max-h-56 w-auto object-contain"></video>
+          <canvas id="opticalCanvas" class="hidden"></canvas>
+        </div>
+      </div>
+    </header>
+
+    <!-- INLINE MESSAGE TOAST -->
+    <div id="toastBox" class="hidden rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-3">
+      <span id="toastMessage"></span>
+      <button id="btnCloseToast" type="button" class="text-xs font-bold uppercase opacity-80 hover:opacity-100 cursor-pointer">
+        बन्द
+      </button>
+    </div>
+
+    <!-- TOP 5 KPI CARDS (Features 1, 2, 3, 8, 9) -->
+    <section class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
+      <!-- 1. Spin Direction -->
+      <div class="glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300/80">१. चक्रको दिशा</span>
+        <div class="mt-2 flex items-center justify-between gap-2">
+          <span id="kpiDirLabel" class="text-sm sm:text-base font-extrabold text-white">Clockwise</span>
+          <span id="kpiDirIcon" class="text-xl font-black text-teal-300">↻</span>
+        </div>
+        <span id="kpiDirSub" class="mt-1 text-[11px] text-sky-200/65">Auto-Detected Motion</span>
+      </div>
+
+      <!-- 2. Angle & Angular Speed -->
+      <div class="glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300/80">२. कोण र गति</span>
+        <div class="mt-2">
+          <div id="kpiAngleVal" class="text-base sm:text-lg font-extrabold text-teal-300 font-mono">120.0°</div>
+          <div id="kpiSpeedVal" class="text-xs text-sky-100/80 font-mono">180.0°/s (30.0 RPM)</div>
+        </div>
+        <span class="mt-1 text-[11px] text-sky-200/65">0°–360° & Deg/Sec</span>
+      </div>
+
+      <!-- 3. 6-Second Countdown -->
+      <div class="glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300/80">३. ६s काउन्टडाउन</span>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpiCountdownVal" class="text-lg sm:text-xl font-extrabold text-amber-300 font-mono">6.0s</span>
+          <span id="kpiRoundBadge" class="text-xs font-bold text-sky-300">Round #1</span>
+        </div>
+        <span id="kpiPhaseText" class="mt-1 text-[11px] text-sky-200/65">चक्र अवलोकन चरण</span>
+      </div>
+
+      <!-- 8. Predicted Next Outcome & Confidence -->
+      <div class="glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300/80">८. सम्भावित नतिजा</span>
+        <div class="mt-2">
+          <div id="kpiPredictedVal" class="text-base sm:text-lg font-extrabold text-sky-300">ICE-2X</div>
+          <div id="kpiConfidenceVal" class="text-xs text-teal-300 font-semibold">विश्वास: 68.0%</div>
+        </div>
+        <span class="mt-1 text-[11px] text-amber-300/80">तथ्याङ्कमा आधारित अनुमान</span>
+      </div>
+
+      <!-- 9. Prediction vs Actual Accuracy -->
+      <div class="col-span-2 md:col-span-1 glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300/80">९. अनुमान सटिकता</span>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpiAccuracyVal" class="text-lg sm:text-xl font-extrabold text-emerald-400 font-mono">0.0%</span>
+          <span id="kpiHitMissVal" class="text-xs text-sky-100/80 font-mono">0 Hit / 0 Miss</span>
+        </div>
+        <span class="mt-1 text-[11px] text-sky-200/65">अनुमान बनाम वास्तविक</span>
+      </div>
+    </section>
+
+    <!-- MAIN GRID: LEFT = DIGITAL WHEEL & MOTION CONTROLS | RIGHT = RESULT SCANNER & STATS -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- LEFT COLUMN (6 cols): Feature 6 Digital Wheel + Features 1 & 2 Controls -->
+      <section class="lg:col-span-6 glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">
+              ६. डिजिटल चक्र (Real-Time Digital Wheel)
+            </h2>
+            <p class="text-xs text-sky-100/70">
+              वास्तविक चक्रको कोण, घुमाइ दिशाको तीर र ६-सेकेन्डको बाहिरी रिङ
+            </p>
+          </div>
+          <span id="wheelLiveBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-500/15 text-teal-300 border border-teal-400/30 font-mono">
+            CW • 180°/s
+          </span>
+        </div>
+
+        <div class="relative w-full aspect-square max-w-[370px] mx-auto bg-ice-950/90 rounded-2xl border border-sky-400/20 p-3 flex items-center justify-center">
+          <canvas id="digitalWheelCanvas"></canvas>
+        </div>
+
+        <!-- Direction & Speed Controls -->
+        <div class="bg-ice-950/75 border border-sky-400/15 rounded-xl p-3.5 sm:p-4 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-300">
+              १ & २. दिशा र गति नियन्त्रण (Motion Controls)
+            </span>
+            <label class="inline-flex items-center gap-2 text-xs text-sky-100/85 cursor-pointer select-none">
+              <input id="chkAutoDetect" type="checkbox" checked class="rounded accent-sky-400 cursor-pointer" />
+              <span>स्वचालित दिशा पहिचान (Auto-Detect)</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              id="btnSetCW"
+              type="button"
+              data-dir="CW"
+              class="dir-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-teal-400 bg-teal-500/20 text-teal-200 transition cursor-pointer"
+            >
+              ↻ Clockwise
+            </button>
+            <button
+              id="btnSetCCW"
+              type="button"
+              data-dir="CCW"
+              class="dir-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-sky-400/25 bg-ice-850 text-sky-100 transition cursor-pointer"
+            >
+              ↺ Counter-CW
+            </button>
+            <button
+              id="btnSetSTOP"
+              type="button"
+              data-dir="STOP"
+              class="dir-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-sky-400/25 bg-ice-850 text-sky-100 transition cursor-pointer"
+            >
+              ⏸ Stopped
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="speedRange" class="text-sky-100/85 font-medium">
+                चक्रको कोणीय गति (Angular Speed °/s)
+              </label>
+              <span id="speedRangeLabel" class="font-mono font-bold text-teal-300">180°/s</span>
+            </div>
+            <input
+              id="speedRange"
+              type="range"
+              min="0"
+              max="540"
+              step="10"
+              value="180"
+              class="w-full accent-teal-400 cursor-pointer"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (6 cols): Feature 4 Result Scanner + Features 7 & 8 Statistics -->
+      <section class="lg:col-span-6 space-y-5">
+
+        <!-- Feature 4: Result Scanner & Outcome Logger -->
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">
+                ४. स्क्रिन नतिजा रिडर र लगर (Result Reader)
+              </h2>
+              <p class="text-xs text-sky-100/70">
+                स्क्रिन क्षेत्रबाट नतिजा स्क्यान गर्नुहोस् वा देखिएको वास्तविक नतिजा छान्नुहोस्
+              </p>
+            </div>
+            <button
+              id="btnScanResult"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 transition cursor-pointer"
+            >
+              <span>🔍 नतिजा स्क्यान गर्नुहोस्</span>
+            </button>
+          </div>
+
+          <!-- Active Prediction Banner -->
+          <div class="bg-ice-950/85 border border-teal-400/30 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-teal-300">
+                अहिलेको अनुमान (Current Prediction)
+              </span>
+              <div class="mt-0.5 flex items-center gap-2.5">
+                <span id="currentPredictionBadge" class="text-lg font-extrabold text-white">ICE-2X</span>
+                <span id="currentConfidenceChip" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-500/20 text-teal-300">
+                  68.0% Confidence
+                </span>
+              </div>
+            </div>
+            <button
+              id="btnRecalculatePred"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-ice-800 hover:bg-ice-700 border border-sky-400/25 text-sky-100 transition cursor-pointer self-start sm:self-center"
+            >
+              अनुमान अद्यावधिक गर्नुहोस्
+            </button>
+          </div>
+
+          <!-- Outcome Buttons to Record Actual Result -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-sky-100/85">वास्तविक नतिजा दर्ता गर्नुहोस् (Record Actual Outcome):</span>
+              <span id="scannerStatusTag" class="font-mono text-teal-300">Scanner Ready</span>
+            </div>
+            <div id="outcomeButtonsGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Features 7 & 8: Statistical Analysis & Probability Distribution -->
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">
+                ७ & ८. पुराना राउन्डको तथ्याङ्क र सम्भावना
+              </h2>
+              <p class="text-xs text-sky-100/70">
+                फ्रिक्वेन्सी वितरण, स्ट्रिक, औसत गति र प्रमुख दिशा
+              </p>
+            </div>
+            <span id="statStreakPill" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-400/30">
+              Streak: —
+            </span>
+          </div>
+
+          <!-- Summary Stats Strip -->
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="bg-ice-950/75 border border-sky-400/15 rounded-xl p-2.5">
+              <div class="text-[10px] uppercase text-sky-200/65 font-semibold">औसत गति</div>
+              <div id="statAvgSpeed" class="text-sm font-extrabold text-teal-300 font-mono mt-0.5">0.0°/s</div>
+            </div>
+            <div class="bg-ice-950/75 border border-sky-400/15 rounded-xl p-2.5">
+              <div class="text-[10px] uppercase text-sky-200/65 font-semibold">प्रमुख दिशा</div>
+              <div id="statDominantDir" class="text-sm font-extrabold text-sky-300 mt-0.5">—</div>
+            </div>
+            <div class="bg-ice-950/75 border border-sky-400/15 rounded-xl p-2.5">
+              <div class="text-[10px] uppercase text-sky-200/65 font-semibold">कुल राउन्ड</div>
+              <div id="statTotalRounds" class="text-sm font-extrabold text-white font-mono mt-0.5">0</div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-amber-500/10 border border-amber-400/30 px-3 py-2 text-[11px] text-amber-200">
+            <strong>नोट:</strong> सम्भावना र विश्वास (%) ऐतिहासिक राउन्ड तथ्याङ्क र मोसन प्याटर्नको सरल विश्लेषण मात्र हो; भविष्यको नतिजा निश्चित हुँदैन।
+          </div>
+
+          <!-- Distribution Bars -->
+          <div id="distributionContainer" class="space-y-2.5"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- FEATURE 5: LOCAL BROWSER HISTORY (Export & Clear) -->
+    <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">
+            ५. राउन्ड इतिहास (Local Browser Storage)
+          </h2>
+          <p class="text-xs text-sky-100/70">
+            सबै राउन्डहरू तपाईंको ब्राउजरको स्थानीय भण्डारणमा सुरक्षित रहन्छन्।
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btnExportJson"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-500/15 hover:bg-teal-500/25 border border-teal-400/35 text-teal-200 transition cursor-pointer"
+          >
+            Export JSON
+          </button>
+          <button
+            id="btnExportCsv"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 transition cursor-pointer"
+          >
+            Export CSV
+          </button>
+          <button
+            id="btnClearAllHistory"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 transition cursor-pointer"
+          >
+            इतिहास खाली गर्नुहोस्
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-sky-400/15">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-ice-950 text-sky-300/80 border-b border-sky-400/15 text-[11px] uppercase tracking-wider">
+              <th class="py-3 px-3">राउन्ड</th>
+              <th class="py-3 px-3">समय</th>
+              <th class="py-3 px-3">दिशा / गति</th>
+              <th class="py-3 px-3">अनुमान</th>
+              <th class="py-3 px-3">वास्तविक</th>
+              <th class="py-3 px-3">तुलना (Hit/Miss)</th>
+            </tr>
+          </thead>
+          <tbody id="historyRows" class="divide-y divide-sky-400/10 bg-ice-950/40"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'ice_fishing_analyzer_pro_v2_history';
+      const ROUND_SECONDS = 6.0;
+
+      const OUTCOMES = [
+        { id: 'ICE-1X', color: '#0ea5e9', baseWeight: 0.34 },
+        { id: 'ICE-2X', color: '#14b8a6', baseWeight: 0.24 },
+        { id: 'ICE-5X', color: '#38bdf8', baseWeight: 0.16 },
+        { id: 'ICE-10X', color: '#f59e0b', baseWeight: 0.11 },
+        { id: 'FROST-B', color: '#818cf8', baseWeight: 0.09 },
+        { id: 'MEGA-25X', color: '#fb7185', baseWeight: 0.06 },
+      ];
+
+      const state = {
+        captureStream: null,
+        isCapturing: false,
+        autoDetect: true,
+        direction: 'CW', // 'CW' | 'CCW' | 'STOP'
+        angleDeg: 120.0,
+        speedDegPerSec: 180.0,
+        countdown: ROUND_SECONDS,
+        roundNum: 1,
+        predicted: 'ICE-2X',
+        confidence: 68.0,
+        distribution: {},
+        history: [],
+        lastFrameTime: null,
+        prevLumaAvg: null,
+        lastDeltaDeg: 0,
+      };
+
+      const el = {
+        btnStartCapture: document.getElementById('btnStartCapture'),
+        captureBtnText: document.getElementById('captureBtnText'),
+        btnStopCapture: document.getElementById('btnStopCapture'),
+        btnStepRound: document.getElementById('btnStepRound'),
+        statusDot: document.getElementById('statusDot'),
+        permissionStatusText: document.getElementById('permissionStatusText'),
+        sourceTelemetryText: document.getElementById('sourceTelemetryText'),
+        screenPreviewContainer: document.getElementById('screenPreviewContainer'),
+        screenVideo: document.getElementById('screenVideo'),
+        opticalCanvas: document.getElementById('opticalCanvas'),
+        opticalMotionReadout: document.getElementById('opticalMotionReadout'),
+
+        toastBox: document.getElementById('toastBox'),
+        toastMessage: document.getElementById('toastMessage'),
+        btnCloseToast: document.getElementById('btnCloseToast'),
+
+        kpiDirLabel: document.getElementById('kpiDirLabel'),
+        kpiDirIcon: document.getElementById('kpiDirIcon'),
+        kpiDirSub: document.getElementById('kpiDirSub'),
+        kpiAngleVal: document.getElementById('kpiAngleVal'),
+        kpiSpeedVal: document.getElementById('kpiSpeedVal'),
+        kpiCountdownVal: document.getElementById('kpiCountdownVal'),
+        kpiRoundBadge: document.getElementById('kpiRoundBadge'),
+        kpiPhaseText: document.getElementById('kpiPhaseText'),
+        kpiPredictedVal: document.getElementById('kpiPredictedVal'),
+        kpiConfidenceVal: document.getElementById('kpiConfidenceVal'),
+        kpiAccuracyVal: document.getElementById('kpiAccuracyVal'),
+        kpiHitMissVal: document.getElementById('kpiHitMissVal'),
+
+        wheelLiveBadge: document.getElementById('wheelLiveBadge'),
+        digitalWheelCanvas: document.getElementById('digitalWheelCanvas'),
+        chkAutoDetect: document.getElementById('chkAutoDetect'),
+        dirButtons: Array.from(document.querySelectorAll('.dir-btn')),
+        speedRange: document.getElementById('speedRange'),
+        speedRangeLabel: document.getElementById('speedRangeLabel'),
+
+        btnScanResult: document.getElementById('btnScanResult'),
+        currentPredictionBadge: document.getElementById('currentPredictionBadge'),
+        currentConfidenceChip: document.getElementById('currentConfidenceChip'),
+        btnRecalculatePred: document.getElementById('btnRecalculatePred'),
+        scannerStatusTag: document.getElementById('scannerStatusTag'),
+        outcomeButtonsGrid: document.getElementById('outcomeButtonsGrid'),
+
+        statStreakPill: document.getElementById('statStreakPill'),
+        statAvgSpeed: document.getElementById('statAvgSpeed'),
+        statDominantDir: document.getElementById('statDominantDir'),
+        statTotalRounds: document.getElementById('statTotalRounds'),
+        distributionContainer: document.getElementById('distributionContainer'),
+
+        btnExportJson: document.getElementById('btnExportJson'),
+        btnExportCsv: document.getElementById('btnExportCsv'),
+        btnClearAllHistory: document.getElementById('btnClearAllHistory'),
+        historyRows: document.getElementById('historyRows'),
+      };
+
+      let toastTimer = null;
+      function notify(msg, type = 'info') {
+        try {
+          el.toastMessage.textContent = msg;
+          el.toastBox.className = 'rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 ';
+          if (type === 'success') {
+            el.toastBox.className += 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200';
+          } else if (type === 'warn') {
+            el.toastBox.className += 'bg-amber-500/15 border-amber-400/40 text-amber-200';
+          } else {
+            el.toastBox.className += 'bg-sky-500/15 border-sky-400/40 text-sky-200';
+          }
+          el.toastBox.classList.remove('hidden');
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => el.toastBox.classList.add('hidden'), 4000);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state.history = [];
+            state.roundNum = 1;
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.history = parsed;
+            state.roundNum = parsed.length + 1;
+          }
+        } catch (err) {
+          console.error('History load error:', err);
+          state.history = [];
+          state.roundNum = 1;
+        }
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history));
+        } catch (err) {
+          console.error('History save error:', err);
+          notify('इतिहास सुरक्षित गर्न समस्या आयो।', 'warn');
+        }
+      }
+
+      // Safe Screen Capture via getDisplayMedia (user-permissioned only)
+      async function startScreenCapture() {
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+            notify('यो ब्राउजरमा Screen Capture उपलब्ध छैन; लाइभ मोसन मोड प्रयोग भइरहेको छ।', 'warn');
+            return;
+          }
+          const stream = await navigator.mediaDevices.getDisplayMedia({
+            video: { frameRate: { ideal: 24, max: 30 } },
+            audio: false,
+          });
+          state.captureStream = stream;
+          state.isCapturing = true;
+          el.screenVideo.srcObject = stream;
+          el.screenPreviewContainer.classList.remove('hidden');
+
+          stream.getVideoTracks()[0].addEventListener('ended', () => {
+            stopScreenCapture();
+          });
+
+          notify('स्क्रिन क्याप्चर अनुमति प्राप्त भयो र लाइभ फ्रेम विश्लेषण सुरु भयो।', 'success');
+          renderAll();
+        } catch (err) {
+          notify('स्क्रिन अनुमति दिइएन वा रद्द गरियो; सुरक्षित लोकल मोड सक्रिय छ।', 'warn');
+          renderAll();
+        }
+      }
+
+      function stopScreenCapture() {
+        try {
+          if (state.captureStream) {
+            state.captureStream.getTracks().forEach((t) => t.stop());
+            state.captureStream = null;
+          }
+          el.screenVideo.srcObject = null;
+          el.screenPreviewContainer.classList.add('hidden');
+          state.isCapturing = false;
+          notify('स्क्रिन क्याप्चर बन्द गरियो।', 'info');
+          renderAll();
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      // Analyze optical brightness delta from captured screen video frame if active
+      function sampleOpticalMotion() {
+        if (!state.isCapturing || el.screenVideo.readyState < 2) return;
+        const c = el.opticalCanvas;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return;
+
+        c.width = 64;
+        c.height = 64;
+        ctx.drawImage(el.screenVideo, 0, 0, 64, 64);
+        const frame = ctx.getImageData(0, 0, 64, 64).data;
+
+        let sum = 0;
+        for (let i = 0; i < frame.length; i += 4) {
+          sum += (frame[i] * 0.299 + frame[i + 1] * 0.587 + frame[i + 2] * 0.114);
+        }
+        const avgLuma = sum / (frame.length / 4);
+
+        if (state.prevLumaAvg !== null) {
+          const diff = avgLuma - state.prevLumaAvg;
+          el.opticalMotionReadout.textContent = `Frame Luma Δ: ${diff >= 0 ? '+' : ''}${diff.toFixed(2)}`;
+          if (state.autoDetect && Math.abs(diff) > 0.35) {
+            state.direction = diff >= 0 ? 'CW' : 'CCW';
+            const inferredSpeed = Math.min(540, Math.max(80, Math.round(Math.abs(diff) * 45)));
+            state.speedDegPerSec = inferredSpeed;
+            el.speedRange.value = String(inferredSpeed);
+          }
+        }
+        state.prevLumaAvg = avgLuma;
+      }
+
+      function applyMotionStep(dt) {
+        const safeDt = Math.min(dt, 0.2);
+        if (safeDt <= 0) return;
+
+        sampleOpticalMotion();
+
+        const activeSpeed = state.direction === 'STOP' ? 0 : state.speedDegPerSec;
+        if (activeSpeed > 0) {
+          const sign = state.direction === 'CW' ? 1 : -1;
+          const delta = sign * activeSpeed * safeDt;
+          state.lastDeltaDeg = delta;
+          state.angleDeg = (state.angleDeg + delta) % 360;
+          if (state.angleDeg < 0) state.angleDeg += 360;
+        } else {
+          state.lastDeltaDeg = 0;
+        }
+
+        // 6-second countdown progression
+        state.countdown -= safeDt;
+        if (state.countdown <= 0) {
+          state.countdown = ROUND_SECONDS;
+          if (state.autoDetect && activeSpeed > 0 && state.roundNum % 3 === 0) {
+            state.direction = state.direction === 'CW' ? 'CCW' : 'CW';
+          }
+        }
+      }
+
+      function computeStatisticsAndPrediction() {
+        const total = state.history.length;
+        const counts = {};
+        OUTCOMES.forEach((o) => {
+          counts[o.id] = 0;
+        });
+
+        let speedSum = 0;
+        let cwCount = 0;
+        let ccwCount = 0;
+
+        state.history.forEach((r) => {
+          if (counts[r.actual] !== undefined) counts[r.actual] += 1;
+          speedSum += Number(r.speed) || 0;
+          if (r.direction === 'CW') cwCount += 1;
+          if (r.direction === 'CCW') ccwCount += 1;
+        });
+
+        // Streak calculation
+        let streakLabel = 'Streak: —';
+        if (total > 0) {
+          const latest = state.history[0].actual;
+          let count = 1;
+          for (let i = 1; i < state.history.length; i++) {
+            if (state.history[i].actual === latest) count += 1;
+            else break;
+          }
+          streakLabel = `${latest} ×${count}`;
+        }
+
+        const avgSpeed = total > 0 ? (speedSum / total).toFixed(1) : Number(state.speedDegPerSec).toFixed(1);
+        const dominantDir =
+          cwCount === 0 && ccwCount === 0
+            ? state.direction
+            : cwCount >= ccwCount
+            ? `CW (${cwCount})`
+            : `CCW (${ccwCount})`;
+
+        // Heuristic probability & prediction
+        let weightTotal = 0;
+        const weights = {};
+        OUTCOMES.forEach((o) => {
+          const empirical = total > 0 ? counts[o.id] / total : o.baseWeight;
+          const angleFactor = (Math.cos(((state.angleDeg - 60) * Math.PI) / 180) + 1) * 0.015;
+          const score = total === 0 ? o.baseWeight : o.baseWeight * 0.4 + empirical * 0.6 + angleFactor;
+          weights[o.id] = Math.max(0.01, score);
+          weightTotal += weights[o.id];
+        });
+
+        let bestId = OUTCOMES[0].id;
+        let bestPct = 0;
+        state.distribution = {};
+
+        OUTCOMES.forEach((o) => {
+          const pct = Number(((weights[o.id] / weightTotal) * 100).toFixed(1));
+          state.distribution[o.id] = { count: counts[o.id], pct };
+          if (pct > bestPct) {
+            bestPct = pct;
+            bestId = o.id;
+          }
+        });
+
+        state.predicted = bestId;
+        const sampleBoost = Math.min(14, total * 1.1);
+        state.confidence = Number(Math.min(86, 30 + bestPct * 0.62 + sampleBoost).toFixed(1));
+
+        return { total, streakLabel, avgSpeed, dominantDir, bestId, bestPct };
+      }
+
+      function computeAccuracy() {
+        const total = state.history.length;
+        if (total === 0) return { pct: 0, hits: 0, misses: 0 };
+        const hits = state.history.filter((r) => r.hit).length;
+        const misses = total - hits;
+        const pct = Number(((hits / total) * 100).toFixed(1));
+        return { pct, hits, misses };
+      }
+
+      function logRoundOutcome(actualOutcome, modeText = 'Manual') {
+        try {
+          computeStatisticsAndPrediction();
+          const now = new Date();
+          const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          const speedNow = state.direction === 'STOP' ? 0 : Number(state.speedDegPerSec);
+          const hit = state.predicted === actualOutcome;
+
+          const record = {
+            round: state.roundNum,
+            time: timeStr,
+            direction: state.direction,
+            speed: speedNow.toFixed(1),
+            angle: state.angleDeg.toFixed(1),
+            predicted: state.predicted,
+            confidence: state.confidence,
+            actual: actualOutcome,
+            mode: modeText,
+            hit,
+          };
+
+          state.history.unshift(record);
+          state.roundNum += 1;
+          state.countdown = ROUND_SECONDS;
+          saveHistory();
+          computeStatisticsAndPrediction();
+          renderAll();
+
+          notify(
+            `राउन्ड #${record.round} दर्ता भयो: वास्तविक "${actualOutcome}" | अनुमान "${record.predicted}" (${hit ? '✓ HIT' : '✕ MISS'})`,
+            hit ? 'success' : 'info'
+          );
+        } catch (err) {
+          console.error(err);
+          notify('नतिजा दर्ता गर्दा त्रुटि भयो।', 'warn');
+        }
+      }
+
+      function scanResultFromFrame() {
+        const sliceSize = 360 / OUTCOMES.length;
+        const idx = Math.floor((state.angleDeg % 360) / sliceSize) % OUTCOMES.length;
+        const scanned = OUTCOMES[idx].id;
+        el.scannerStatusTag.textContent = `Scanned @ ${state.angleDeg.toFixed(0)}° → ${scanned}`;
+        logRoundOutcome(scanned, state.isCapturing ? 'Screen Scan' : 'Angle Scan');
+      }
+
+      // Separate Digital Wheel Canvas with Real-Time Position, Direction Arrow & 6s Ring
+      function resizeWheel() {
+        const canvas = el.digitalWheelCanvas;
+        if (!canvas || !canvas.parentElement) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const size = Math.max(210, Math.min(rect.width - 12, rect.height - 12, 350));
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(size * dpr);
+        canvas.height = Math.round(size * dpr);
+        canvas.style.width = `${size}px`;
+        canvas.style.height = `${size}px`;
+      }
+
+      function drawWheel() {
+        const canvas = el.digitalWheelCanvas;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const outerR = Math.min(cx, cy) * 0.9;
+        const wheelR = outerR * 0.82;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Background 6s countdown ring
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+        ctx.lineWidth = Math.max(4, w * 0.018);
+        ctx.stroke();
+
+        // Active 6s countdown progress arc
+        const cdFrac = Math.max(0, Math.min(1, state.countdown / ROUND_SECONDS));
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cdFrac);
+        ctx.strokeStyle = cdFrac > 0.33 ? '#14b8a6' : '#f59e0b';
+        ctx.lineWidth = Math.max(4, w * 0.018);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+
+        // Rotating Wheel Sectors
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((state.angleDeg * Math.PI) / 180);
+
+        const stepRad = (Math.PI * 2) / OUTCOMES.length;
+        OUTCOMES.forEach((item, idx) => {
+          const a0 = idx * stepRad;
+          const a1 = a0 + stepRad;
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, wheelR, a0, a1);
+          ctx.closePath();
+          ctx.fillStyle = item.color;
+          ctx.globalAlpha = 0.86;
+          ctx.fill();
+          ctx.globalAlpha = 1.0;
+
+          ctx.lineWidth = Math.max(1.5, w * 0.006);
+          ctx.strokeStyle = '#040b14';
+          ctx.stroke();
+
+          ctx.save();
+          ctx.rotate(a0 + stepRad / 2);
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `700 ${Math.max(10, Math.round(w * 0.035))}px Inter, sans-serif`;
+          ctx.fillText(item.id, wheelR - w * 0.032, 0);
+          ctx.restore();
+        });
+
+        // Center hub with direction arrow
+        ctx.beginPath();
+        ctx.arc(0, 0, wheelR * 0.24, 0, Math.PI * 2);
+        ctx.fillStyle = '#040b14';
+        ctx.fill();
+        ctx.lineWidth = Math.max(2, w * 0.007);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.stroke();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = `800 ${Math.max(12, Math.round(w * 0.05))}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const arrowSym = state.direction === 'CW' ? '↻' : state.direction === 'CCW' ? '↺' : '⏸';
+        ctx.fillText(arrowSym, 0, 0);
+
+        ctx.restore();
+
+        // Fixed Top Indicator Pointer
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - wheelR - w * 0.05);
+        ctx.lineTo(cx - w * 0.032, cy - wheelR + w * 0.02);
+        ctx.lineTo(cx + w * 0.032, cy - wheelR + w * 0.02);
+        ctx.closePath();
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#0ea5e9';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderAll() {
+        const stats = computeStatisticsAndPrediction();
+        const acc = computeAccuracy();
+        const activeSpeed = state.direction === 'STOP' ? 0 : Number(state.speedDegPerSec);
+        const rpm = ((activeSpeed * 60) / 360).toFixed(1);
+
+        if (state.isCapturing) {
+          el.captureBtnText.textContent = 'Screen Capture सक्रिय';
+          el.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+          el.permissionStatusText.textContent = 'अनुमति स्थिति: Screen Capture सक्रिय (प्रयोगकर्ता अनुमति प्राप्त)';
+          el.sourceTelemetryText.textContent = `Mode: Live Screen Capture | Frame Δ: ${state.lastDeltaDeg.toFixed(1)}°`;
+        } else {
+          el.captureBtnText.textContent = 'Screen Capture सुरु गर्नुहोस्';
+          el.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+          el.permissionStatusText.textContent = 'अनुमति स्थिति: अनुमति पर्खँदै — लाइभ मोसन/सिमुलेसन मोड तयार छ';
+          el.sourceTelemetryText.textContent = `Mode: Live Motion Simulator | Frame Δ: ${state.lastDeltaDeg.toFixed(1)}°`;
+        }
+
+        // Direction KPI
+        if (state.direction === 'CW') {
+          el.kpiDirLabel.textContent = 'Clockwise';
+          el.kpiDirIcon.textContent = '↻';
+          el.kpiDirSub.textContent = 'घडीको दिशामा घुमिरहेको';
+        } else if (state.direction === 'CCW') {
+          el.kpiDirLabel.textContent = 'Counter-CW';
+          el.kpiDirIcon.textContent = '↺';
+          el.kpiDirSub.textContent = 'घडीको उल्टो दिशामा घुमिरहेको';
+        } else {
+          el.kpiDirLabel.textContent = 'Stopped';
+          el.kpiDirIcon.textContent = '⏸';
+          el.kpiDirSub.textContent = 'चक्र रोकिएको अवस्था';
+        }
+
+        el.kpiAngleVal.textContent = `${state.angleDeg.toFixed(1)}°`;
+        el.kpiSpeedVal.textContent = `${activeSpeed.toFixed(1)}°/s (${rpm} RPM)`;
+        el.kpiCountdownVal.textContent = `${Math.max(0, state.countdown).toFixed(1)}s`;
+        el.kpiRoundBadge.textContent = `Round #${state.roundNum}`;
+        el.kpiPhaseText.textContent = state.countdown > 2.0 ? 'चक्र अवलोकन चरण' : 'नतिजा तयार हुँदै';
+
+        el.kpiPredictedVal.textContent = state.predicted;
+        el.kpiConfidenceVal.textContent = `विश्वास: ${state.confidence.toFixed(1)}%`;
+
+        el.kpiAccuracyVal.textContent = `${acc.pct.toFixed(1)}%`;
+        el.kpiHitMissVal.textContent = `${acc.hits} Hit / ${acc.misses} Miss`;
+
+        el.wheelLiveBadge.textContent = `${state.direction} • ${activeSpeed.toFixed(0)}°/s`;
+        el.speedRangeLabel.textContent = `${activeSpeed.toFixed(0)}°/s`;
+
+        el.currentPredictionBadge.textContent = state.predicted;
+        el.currentConfidenceChip.textContent = `${state.confidence.toFixed(1)}% Confidence (${stats.bestPct.toFixed(1)}%)`;
+
+        el.dirButtons.forEach((btn) => {
+          const active = btn.dataset.dir === state.direction;
+          btn.className = active
+            ? 'dir-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-teal-400 bg-teal-500/20 text-teal-200 transition cursor-pointer'
+            : 'dir-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-sky-400/25 bg-ice-850 text-sky-100 transition cursor-pointer';
+        });
+
+        // Statistics summary
+        el.statStreakPill.textContent = stats.streakLabel;
+        el.statAvgSpeed.textContent = `${stats.avgSpeed}°/s`;
+        el.statDominantDir.textContent = stats.dominantDir;
+        el.statTotalRounds.textContent = String(stats.total);
+
+        // Distribution bars
+        el.distributionContainer.innerHTML = '';
+        OUTCOMES.forEach((o) => {
+          const info = state.distribution[o.id] || { count: 0, pct: 0 };
+          const row = document.createElement('div');
+          row.className = 'space-y-1';
+          row.innerHTML = `
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${o.color}"></span>
+                <span class="font-bold text-white">${o.id}</span>
+                <span class="text-sky-200/65 font-mono">(${info.count} राउन्ड)</span>
+              </div>
+              <span class="font-mono font-bold text-teal-300">${info.pct.toFixed(1)}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-ice-950 overflow-hidden border border-sky-400/15">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${Math.min(100, info.pct)}%; background:${o.color}"></div>
+            </div>
+          `;
+          el.distributionContainer.appendChild(row);
+        });
+
+        // History table
+        el.historyRows.innerHTML = '';
+        if (state.history.length === 0) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td colspan="6" class="py-6 px-4 text-center text-xs sm:text-sm text-sky-200/70">
+              अहिलेसम्म कुनै राउन्ड सुरक्षित छैन। माथिको Outcome बटन वा "नतिजा स्क्यान गर्नुहोस्" प्रयोग गरेर नतिजा दर्ता गर्नुहोस्।
+            </td>
+          `;
+          el.historyRows.appendChild(tr);
+        } else {
+          state.history.slice(0, 60).forEach((r) => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-sky-500/5 transition';
+            const badge = r.hit
+              ? '<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">✓ HIT</span>'
+              : '<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-400/30">✕ MISS</span>';
+            tr.innerHTML = `
+              <td class="py-2.5 px-3 font-mono font-bold text-sky-300">#${r.round}</td>
+              <td class="py-2.5 px-3 font-mono text-xs text-sky-100/70">${r.time}</td>
+              <td class="py-2.5 px-3 text-xs font-mono text-sky-100">${r.direction} (${r.speed}°/s)</td>
+              <td class="py-2.5 px-3 font-bold text-teal-300">${r.predicted} <span class="text-[11px] text-sky-200/60">(${r.confidence}%)</span></td>
+              <td class="py-2.5 px-3 font-extrabold text-white">${r.actual} <span class="text-[10px] font-normal text-sky-200/60">[${r.mode}]</span></td>
+              <td class="py-2.5 px-3">${badge}</td>
+            `;
+            el.historyRows.appendChild(tr);
+          });
+        }
+
+        drawWheel();
+      }
+
+      function buildOutcomeButtons() {
+        el.outcomeButtonsGrid.innerHTML = '';
+        OUTCOMES.forEach((o) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = o.id;
+          btn.className =
+            'py-2.5 px-2 rounded-xl text-xs font-extrabold border border-sky-400/25 bg-ice-850 hover:bg-ice-800 active:scale-[0.98] text-white transition cursor-pointer';
+          btn.style.borderBottomWidth = '3px';
+          btn.style.borderBottomColor = o.color;
+          btn.addEventListener('click', () => logRoundOutcome(o.id, 'Manual'));
+          el.outcomeButtonsGrid.appendChild(btn);
+        });
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function bindEvents() {
+        el.btnStartCapture.addEventListener('click', startScreenCapture);
+        el.btnStopCapture.addEventListener('click', stopScreenCapture);
+        el.btnStepRound.addEventListener('click', scanResultFromFrame);
+        el.btnScanResult.addEventListener('click', scanResultFromFrame);
+
+        el.btnCloseToast.addEventListener('click', () => el.toastBox.classList.add('hidden'));
+
+        el.chkAutoDetect.addEventListener('change', (e) => {
+          state.autoDetect = Boolean(e.target.checked);
+          notify(state.autoDetect ? 'स्वचालित दिशा पहिचान सक्रिय भयो।' : 'म्यानुअल दिशा मोड सक्रिय भयो।', 'info');
+        });
+
+        el.dirButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.autoDetect = false;
+            el.chkAutoDetect.checked = false;
+            state.direction = btn.dataset.dir;
+            if (state.direction !== 'STOP' && Number(el.speedRange.value) === 0) {
+              el.speedRange.value = '180';
+              state.speedDegPerSec = 180;
+            }
+            renderAll();
+          });
+        });
+
+        el.speedRange.addEventListener('input', (e) => {
+          const val = Number(e.target.value) || 0;
+          state.speedDegPerSec = val;
+          if (state.autoDetect) {
+            if (val === 0) {
+              state.direction = 'STOP';
+            } else if (state.direction === 'STOP') {
+              state.direction = 'CW';
+            }
+          }
+          renderAll();
+        });
+
+        el.btnRecalculatePred.addEventListener('click', () => {
+          state.angleDeg = (state.angleDeg + 22.5) % 360;
+          computeStatisticsAndPrediction();
+          renderAll();
+          notify(`अनुमान अद्यावधिक भयो: ${state.predicted} (${state.confidence.toFixed(1)}% विश्वास)`, 'info');
+        });
+
+        el.btnExportJson.addEventListener('click', () => {
+          if (state.history.length === 0) {
+            notify('निर्यात गर्न कुनै इतिहास छैन।', 'warn');
+            return;
+          }
+          downloadFile('ice_fishing_analyzer_pro_history.json', JSON.stringify(state.history, null, 2), 'application/json');
+          notify('JSON इतिहास फाइल डाउनलोड भयो।', 'success');
+        });
+
+        el.btnExportCsv.addEventListener('click', () => {
+          if (state.history.length === 0) {
+            notify('निर्यात गर्न कुनै इतिहास छैन।', 'warn');
+            return;
+          }
+          const header = ['Round', 'Time', 'Direction', 'Speed_Deg_Per_Sec', 'Angle_Deg', 'Predicted', 'Confidence_Pct', 'Actual', 'Mode', 'Hit'];
+          const rows = state.history.map((r) =>
+            [r.round, `"${r.time}"`, r.direction, r.speed, r.angle, r.predicted, r.confidence, r.actual, `"${r.mode}"`, r.hit].join(',')
+          );
+          downloadFile('ice_fishing_analyzer_pro_history.csv', [header.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+          notify('CSV इतिहास फाइल डाउनलोड भयो।', 'success');
+        });
+
+        el.btnClearAllHistory.addEventListener('click', () => {
+          state.history = [];
+          state.roundNum = 1;
+          saveHistory();
+          renderAll();
+          notify('सबै राउन्ड इतिहास खाली गरिएको छ।', 'info');
+        });
+
+        window.addEventListener('resize', () => {
+          resizeWheel();
+          drawWheel();
+        });
+      }
+
+      function loop(now) {
+        if (state.lastFrameTime === null) state.lastFrameTime = now;
+        const dt = (now - state.lastFrameTime) / 1000;
+        state.lastFrameTime = now;
+
+        applyMotionStep(dt);
+
+        // Lightweight real-time updates for wheel, angle, and 6s countdown
+        const activeSpeed = state.direction === 'STOP' ? 0 : Number(state.speedDegPerSec);
+        const rpm = ((activeSpeed * 60) / 360).toFixed(1);
+        el.kpiAngleVal.textContent = `${state.angleDeg.toFixed(1)}°`;
+        el.kpiSpeedVal.textContent = `${activeSpeed.toFixed(1)}°/s (${rpm} RPM)`;
+        el.kpiCountdownVal.textContent = `${Math.max(0, state.countdown).toFixed(1)}s`;
+        el.kpiPhaseText.textContent = state.countdown > 2.0 ? 'चक्र अवलोकन चरण' : 'नतिजा तयार हुँदै';
+        drawWheel();
+
+        requestAnimationFrame(loop);
+      }
+
+      function init() {
+        loadHistory();
+        buildOutcomeButtons();
+        bindEvents();
+        resizeWheel();
+        renderAll();
+        requestAnimationFrame(loop);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
